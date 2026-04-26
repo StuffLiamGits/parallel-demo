@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>Parallel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #fafafa;
+    --text: #0a0a0a;
+    --text-soft: #525252;
+    --text-muted: #a3a3a3;
+    --border: #e5e5e5;
+    --border-strong: #d4d4d4;
+    --accent: #fa6720;
+    --code-bg: #0a0a0a;
+    --code-text: #f5f5f5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    overscroll-behavior: none;
+  }
+
+  /* ==================== Mode Toggle ==================== */
+  .mode-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .mode-toggle:hover { transform: scale(1.03); background: #1f1f1f; }
+  .mode-toggle:active { transform: scale(0.98); }
+  .mode-toggle .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  body.pokemon-mode .mode-toggle {
+    background: #c4c8b0;
+    color: #0f380f;
+  }
+
+  /* ==================== STANDARD MODE ==================== */
+  .docs-view {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    background: var(--bg-soft);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .logo-globe {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fa6720, #c5421a);
+    position: relative;
+  }
+  .logo-globe::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
+  .nav-section { margin-bottom: 24px; }
+  .nav-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .nav-link {
+    display: block;
+    padding: 6px 10px;
+    margin: 0 -10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .nav-link:hover { background: var(--border); color: var(--text); }
+  .nav-link.active { background: var(--text); color: var(--bg); }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    padding: 48px 64px;
+    max-width: 900px;
+  }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .lede {
+    font-size: 18px;
+    color: var(--text-soft);
+    margin-bottom: 40px;
+    max-width: 640px;
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 48px 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .pokemon-hint {
+    background: linear-gradient(135deg, #fff4eb, #ffe4d0);
+    border: 1px solid #fdb479;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #7a3300;
+  }
+  .pokemon-hint .pulse {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 1.6s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(250,103,32,0.6); }
+    70% { box-shadow: 0 0 0 12px rgba(250,103,32,0); }
+    100% { box-shadow: 0 0 0 0 rgba(250,103,32,0); }
+  }
+
+  /* Example tabs */
+  .examples {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .tab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tab {
+    text-align: left;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { color: var(--text); border-color: var(--text-soft); }
+  .tab.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .code-panel { display: none; }
+  .code-panel.active { display: block; }
+  .code-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 18px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .code-link:hover { color: var(--accent); }
+
+  /* Links grid */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .link-col-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .link-col a {
+    display: block;
+    padding: 4px 0;
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .link-col a:hover { color: var(--accent); }
+
+  /* ==================== 8-BIT MODE ==================== */
+  .pokemon-view {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh; /* dynamic viewport, fixes mobile address bar */
+    background: #0a0a0a;
+    background: radial-gradient(ellipse at center, #1a1a1a, #050505);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 12px;
+  }
+  .gameboy-frame {
+    background: #c4c8b0;
+    padding: 18px 18px 50px;
+    border-radius: 8px 8px 32px 8px;
+    box-shadow:
+      0 0 0 4px #6b7050,
+      0 20px 60px rgba(0,0,0,0.5);
+    position: relative;
+    max-width: 100%;
+  }
+  .gameboy-screen {
+    background: #0f380f;
+    padding: 6px;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  #game-canvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    background: #8bac0f;
+    width: 480px;
+    height: 432px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 20 / 18;
+  }
+  .gameboy-label {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #4a4f30;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  /* Touch controls (mobile only) */
+  .touch-controls {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 16px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dpad {
+    position: relative;
+    width: 144px;
+    height: 144px;
+  }
+  .dpad-btn {
+    position: absolute;
+    background: #2a2a2a;
+    border: 2px solid #1a1a1a;
+    color: #c4c8b0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: background 0.05s ease;
+  }
+  .dpad-btn:active, .dpad-btn.pressed { background: #fa6720; color: #fff; }
+  .dpad-up    { top: 0;    left: 48px; width: 48px; height: 48px; border-radius: 8px 8px 0 0; }
+  .dpad-down  { bottom: 0; left: 48px; width: 48px; height: 48px; border-radius: 0 0 8px 8px; }
+  .dpad-left  { top: 48px; left: 0;    width: 48px; height: 48px; border-radius: 8px 0 0 8px; }
+  .dpad-right { top: 48px; right: 0;   width: 48px; height: 48px; border-radius: 0 8px 8px 0; }
+  .dpad-center {
+    position: absolute;
+    top: 48px; left: 48px;
+    width: 48px; height: 48px;
+    background: #2a2a2a;
+    border: 2px solid #1a1a1a;
+  }
+
+  .ab-buttons {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    transform: rotate(-20deg);
+  }
+  .ab-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #882020;
+    border: 3px solid #5a1010;
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 20px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #3a0808;
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+  }
+  .ab-btn:active, .ab-btn.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3a0808;
+    background: #aa3030;
+  }
+
+  body.pokemon-mode {
+    overflow: hidden;
+  }
+  body.pokemon-mode .docs-view { display: none; }
+  body.pokemon-mode .pokemon-view { display: flex; }
+
+  /* ===== Mobile: docs view adjustments ===== */
+  @media (max-width: 768px) {
+    .sidebar {
+      display: none;
+    }
+    .main {
+      padding: 60px 20px 32px;
+      max-width: 100%;
+    }
+    h1 { font-size: 28px; }
+    .lede { font-size: 16px; }
+    .examples {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .tab-list {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 8px;
+      padding-bottom: 4px;
+      margin: 0 -16px;
+      padding: 0 16px 4px;
+    }
+    .tab { flex-shrink: 0; }
+    .code-block { font-size: 11px; padding: 14px; }
+    .mode-toggle {
+      top: 12px;
+      right: 12px;
+      padding: 8px 14px;
+      font-size: 11px;
+    }
+  }
+
+  /* ===== Mobile: pokemon view adjustments ===== */
+  @media (max-width: 768px) {
+    .pokemon-view {
+      justify-content: flex-start;
+      padding-top: 60px;
+    }
+    .gameboy-frame {
+      padding: 12px 12px 32px;
+      width: 100%;
+      max-width: 380px;
+    }
+    #game-canvas {
+      width: 100%;
+      max-width: 100%;
+    }
+    .gameboy-label { bottom: 10px; font-size: 7px; }
+    .touch-controls { display: flex; }
+  }
+
+  /* On larger screens hide touch controls but allow them when explicitly touch */
+  @media (hover: none) and (pointer: coarse) {
+    .touch-controls { display: flex; }
+  }
+
+  /* Landscape phone tweaks */
+  @media (max-width: 900px) and (orientation: landscape) {
+    .pokemon-view {
+      flex-direction: row;
+      justify-content: center;
+      padding-top: 12px;
+    }
+    .gameboy-frame { max-width: 60vw; }
+    .touch-controls {
+      flex-direction: column;
+      width: auto;
+      margin: 0 0 0 16px;
+      height: 80vh;
+      justify-content: space-around;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="mode-toggle" id="modeToggle">
+  <span class="dot"></span>
+  <span id="toggleLabel">Switch to 8-bit mode</span>
+</button>
+
+<!-- ==================== STANDARD DOCS VIEW ==================== -->
+<div class="docs-view" id="docsView">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-globe"></div>
+      <span>parallel</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Web Tools</div>
+      <a class="nav-link" href="#search">Search</a>
+      <a class="nav-link" href="#extract">Extract</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Web Agents</div>
+      <a class="nav-link" href="#task">Task</a>
+      <a class="nav-link" href="#monitor">Monitor</a>
+      <a class="nav-link" href="#findall">FindAll</a>
+      <a class="nav-link" href="#chat">Chat</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">MCP</div>
+      <a class="nav-link" href="#search-mcp">Search MCP</a>
+      <a class="nav-link" href="#task-mcp">Task MCP</a>
+      <a class="nav-link" href="#mcp-tools">MCP Tool Calling</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Features</div>
+      <a class="nav-link" href="#source-policy">Source Policy</a>
+      <a class="nav-link" href="#webhooks">Webhooks</a>
+      <a class="nav-link" href="#task-groups">Task Groups</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="breadcrumb">/ documentation</div>
+    <h1>Parallel Documentation</h1>
+    <p class="lede">Explore Parallel's web API products for building intelligent applications. The web was built for humans, but AI agents are becoming primary web consumers. Parallel is the infrastructure layer that makes the web agent-native.</p>
+
+    <div class="pokemon-hint">
+      <span class="pulse"></span>
+      <span><strong>Try the 8-bit mode!</strong> Tap the button in the top right to enter the Parallel world. Use arrow keys or on-screen controls to explore.</span>
+    </div>
+
+    <h2>Execute your first API call in minutes</h2>
+
+    <div class="examples">
+      <div class="tab-list">
+        <button class="tab active" data-tab="search">Search the Web</button>
+        <button class="tab" data-tab="extract">Extract Web Page</button>
+        <button class="tab" data-tab="research">Deep Research</button>
+        <button class="tab" data-tab="chat">Chat with the Web</button>
+        <button class="tab" data-tab="enrich">Enrich with Web Data</button>
+        <button class="tab" data-tab="findall">Generate Web Dataset</button>
+      </div>
+      <div class="code-area">
+        <div class="code-panel active" data-panel="search">
+<pre class="code-block">curl https://api.parallel.ai/v1/search \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: $PARALLEL_API_KEY" \
+  -d '{
+    "objective": "Find latest information about Parallel.",
+    "search_queries": [
+      "Parallel Web Systems products",
+      "Parallel announcements"
+    ]
+  }'</pre>
+          <a class="code-link" href="#">View Search Docs &rarr;</a>
+        </div>
+        <div class="code-panel" data-panel="extract">
+<pre class="code-block">curl https://api.parallel.ai/v1/extract \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: $PARALLEL_API_KEY" \
+  -d '{
+    "urls": ["https://parallel.ai/blog/search-api-benchmark"],
+    "objective": "How does Parallel perform on benchmarks?"
+  }'</pre>
+          <a class="code-link" href="#">View Extract Docs &rarr;</a>
+        </div>
+        <div class="code-panel" data-panel="research">
+<pre class="code-block">curl -X POST "https://api.parallel.ai/v1/tasks/runs" \
+  -H "x-api-key: $PARALLEL_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-raw '{
+    "input": "Create a research report on recent
+              advancements in agent infrastructure.",
+    "processor": "ultra"
+  }'</pre>
+          <a class="code-link" href="#">View Deep Research Docs &rarr;</a>
+        </div>
+        <div class="code-panel" data-panel="chat">
+<pre class="code-block">curl "https://api.parallel.ai/v1/tasks/runs" \
+  -H "x-api-key: ${PARALLEL_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "What are the main pricing models
+              used by SaaS companies?",
+    "processor": "core",
+    "task_spec": { "output_schema": { "type": "text" } }
+  }'</pre>
+          <a class="code-link" href="#">View Interactions Docs &rarr;</a>
+        </div>
+        <div class="code-panel" data-panel="enrich">
+<pre class="code-block">curl -X POST "https://api.parallel.ai/v1/tasks/runs" \
+  -H "x-api-key: $PARALLEL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "processor": "base",
+    "input": "Extract company info: recent
+              announcements, CEO, funding.
+              Company: Parallel Web Systems."
+  }'</pre>
+          <a class="code-link" href="#">View Enrichment Docs &rarr;</a>
+        </div>
+        <div class="code-panel" data-panel="findall">
+<pre class="code-block">curl -X POST https://api.parallel.ai/v1beta/findall/runs \
+  -H "x-api-key: $PARALLEL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "parallel-beta: findall-2025-09-15" \
+  -d '{
+    "objective": "Find all startups in SF",
+    "entity_type": "startups"
+  }'</pre>
+          <a class="code-link" href="#">View FindAll Docs &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="links-grid">
+      <div class="link-col">
+        <div class="link-col-title">Web Tools</div>
+        <a href="#">Search</a>
+        <a href="#">Extract</a>
+      </div>
+      <div class="link-col">
+        <div class="link-col-title">Web Agents</div>
+        <a href="#">Task</a>
+        <a href="#">Monitor</a>
+        <a href="#">FindAll</a>
+        <a href="#">Chat</a>
+      </div>
+      <div class="link-col">
+        <div class="link-col-title">MCP</div>
+        <a href="#">Search MCP</a>
+        <a href="#">Task MCP</a>
+        <a href="#">MCP Tool Calling</a>
+      </div>
+      <div class="link-col">
+        <div class="link-col-title">Features</div>
+        <a href="#">Source Policy</a>
+        <a href="#">Webhooks</a>
+        <a href="#">Task Groups</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== 8-BIT POKEMON VIEW ==================== -->
+<div class="pokemon-view" id="pokemonView">
+  <div class="gameboy-frame">
+    <div class="gameboy-screen">
+      <canvas id="game-canvas" width="640" height="576"></canvas>
+    </div>
+    <div class="gameboy-label">PARALLEL.AI</div>
+  </div>
+
+  <div class="touch-controls" id="touchControls">
+    <div class="dpad">
+      <div class="dpad-center"></div>
+      <button class="dpad-btn dpad-up"    data-dir="up"    aria-label="Up">▲</button>
+      <button class="dpad-btn dpad-down"  data-dir="down"  aria-label="Down">▼</button>
+      <button class="dpad-btn dpad-left"  data-dir="left"  aria-label="Left">◀</button>
+      <button class="dpad-btn dpad-right" data-dir="right" aria-label="Right">▶</button>
+    </div>
+    <div class="ab-buttons">
+      <button class="ab-btn" id="btnB" aria-label="B">B</button>
+      <button class="ab-btn" id="btnA" aria-label="A">A</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== Mode Toggle ==================== */
+const modeToggle = document.getElementById('modeToggle');
+const toggleLabel = document.getElementById('toggleLabel');
+let pokemonMode = false;
+
+modeToggle.addEventListener('click', () => {
+  pokemonMode = !pokemonMode;
+  document.body.classList.toggle('pokemon-mode', pokemonMode);
+  toggleLabel.textContent = pokemonMode ? 'Switch to standard docs' : 'Switch to 8-bit mode';
+  if (pokemonMode) {
+    startGame();
+  } else {
+    stopGame();
+  }
+});
+
+/* ==================== Tabs (standard mode) ==================== */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const id = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.code-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === id));
+  });
+});
+
+/* ==================== 8-BIT GAME ==================== */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// Tile size: 32px on display
+const TILE = 32;
+const COLS = 20;
+const ROWS = 18;
+
+// Game Boy palette (DMG green)
+const PAL = {
+  darkest: '#0f380f',
+  dark: '#306230',
+  light: '#8bac0f',
+  lightest: '#9bbc0f',
+  white: '#e0f8d0'
+};
+
+const MAP = [
+  'TTTTTTTTTTTTTTTTTTTT',
+  'T,..,...,..,.,..,..T',
+  'T..BBBB..,..BBBB...T',
+  'T..BBDB..P..BDBB...T',
+  'T..,.....P.....,...T',
+  'T........P.........T',
+  'TPPPPPPPPPPPPPPPPPPT',
+  'T........P.........T',
+  'T..,.....P.....,...T',
+  'T..BBBB..P..BBBB...T',
+  'T..BDBB..P..BBDB...T',
+  'T..,.....P.....,...T',
+  'T........P.........T',
+  'TPPPPPPPPPPPPPPPPPPT',
+  'T..,..,...,..,.,...T',
+  'T...BBBBBBBBBBBB...T',
+  'T...BBBBBBDBBBBB...T',
+  'TTTTTTTTTTTTTTTTTTTT'
+];
+
+const BUILDINGS = [
+  { name: 'SEARCH LAB',     door: {x:5, y:3},   section: 'search'  },
+  { name: 'EXTRACT TOWER',  door: {x:13, y:3},  section: 'extract' },
+  { name: 'TASK FOREST',    door: {x:4, y:10},  section: 'task'    },
+  { name: 'FINDALL CAVE',   door: {x:14, y:10}, section: 'findall' },
+  { name: 'MCP PLAZA',      door: {x:10, y:16}, section: 'mcp'    }
+];
+
+const BUILDING_LABELS = [
+  { x: 4, y: 1.7, text: 'SEARCH' },
+  { x: 12, y: 1.7, text: 'EXTRACT' },
+  { x: 3, y: 8.7, text: 'TASK' },
+  { x: 13, y: 8.7, text: 'FINDALL' },
+  { x: 9, y: 14.7, text: 'MCP' }
+];
+
+const DIALOGS = {
+  intro: [
+    "Hello there!",
+    "Welcome to the world of PARALLEL!",
+    "My name is GLOBE. People call me the WEB INDEX PROFESSOR!",
+    "This world is inhabited by creatures called WEB AGENTS.",
+    "For some people, agents are partners. Others use them for SEARCH, EXTRACTION, RESEARCH...",
+    "Use the ARROWS or D-PAD to walk around. Step onto a building's door to learn about it!",
+    "Press A or ENTER to advance dialog. Now... your journey begins!"
+  ],
+  search: [
+    "SEARCH LAB!",
+    "The SEARCH API finds the most relevant web content for any objective.",
+    "Just give it a goal and a few queries. It returns ranked excerpts ready for an LLM.",
+    "POST /v1/search   x-api-key: ...",
+    "Built for agents. Tuned for relevance. The fastest way to ground an LLM in fresh web data."
+  ],
+  extract: [
+    "EXTRACT TOWER!",
+    "The EXTRACT API pulls structured content from any URL with an objective.",
+    "Pass URLs and what you're looking for. Get back excerpts focused on your goal.",
+    "POST /v1/extract",
+    "Beats raw scraping. Returns LLM-ready content with citations and confidence scores."
+  ],
+  task: [
+    "TASK FOREST!",
+    "The TASK API runs full agentic web research jobs.",
+    "Three processors: BASE for enrichment, CORE for chat, ULTRA for deep research.",
+    "POST /v1/tasks/runs",
+    "Define an output schema. Get back structured data with BASIS, our citation engine."
+  ],
+  findall: [
+    "FINDALL CAVE!",
+    "The FINDALL API generates entire datasets from a single objective.",
+    "Say 'find all startups in SF' and get a structured list back.",
+    "POST /v1beta/findall/runs",
+    "Match conditions filter results. Perfect for prospecting and market mapping."
+  ],
+  mcp: [
+    "MCP PLAZA!",
+    "PARALLEL ships native MCP servers for SEARCH and TASK.",
+    "Plug them into Claude, Cursor, or any MCP client.",
+    "search.parallel.ai/mcp   task-mcp.parallel.ai/mcp",
+    "Your agents get the web index without a single line of glue code."
+  ]
+};
+
+const player = {
+  x: 10, y: 7,
+  px: 10 * TILE,
+  py: 7 * TILE,
+  dir: 'down',
+  moving: false,
+  step: 0
+};
+
+const globe = {
+  x: 10, y: 8,
+  px: 10 * TILE,
+  py: 8 * TILE,
+  visible: true
+};
+
+let gameState = 'intro';
+let dialog = null;
+let visited = new Set();
+let animLoop = null;
+
+function startGame() {
+  player.x = 10; player.y = 7;
+  player.px = 10 * TILE; player.py = 7 * TILE;
+  globe.x = 10; globe.y = 8;
+  globe.px = 10 * TILE; globe.py = 8 * TILE;
+  globe.visible = true;
+  visited = new Set();
+  gameState = 'intro';
+  dialog = makeDialog(DIALOGS.intro);
+  lastTime = null;
+  if (!animLoop) {
+    animLoop = requestAnimationFrame(loop);
+  }
+}
+
+function stopGame() {
+  if (animLoop) {
+    cancelAnimationFrame(animLoop);
+    animLoop = null;
+  }
+}
+
+function makeDialog(lines) {
+  return {
+    lines: lines,
+    idx: 0,
+    charIdx: 0,
+    currentText: '',
+    complete: false,
+    typeTimer: 0
+  };
+}
+
+/* ==================== Drawing ==================== */
+function drawTile(x, y, code) {
+  const px = x * TILE;
+  const py = y * TILE;
+
+  ctx.fillStyle = PAL.light;
+  ctx.fillRect(px, py, TILE, TILE);
+
+  if (code === 'T') {
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px + 4, py + 14, 6, 14);
+    ctx.fillRect(px + 22, py + 14, 6, 14);
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(px + 2, py + 2, 28, 20);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px + 6, py + 6, 4, 4);
+    ctx.fillRect(px + 18, py + 4, 4, 4);
+    ctx.fillRect(px + 22, py + 14, 4, 4);
+    ctx.fillRect(px + 8, py + 16, 4, 4);
+  } else if (code === ',') {
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(px + 6, py + 22, 4, 2);
+    ctx.fillRect(px + 14, py + 24, 4, 2);
+    ctx.fillRect(px + 22, py + 20, 4, 2);
+    ctx.fillRect(px + 10, py + 14, 2, 2);
+  } else if (code === 'P') {
+    ctx.fillStyle = PAL.lightest;
+    ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = PAL.light;
+    ctx.fillRect(px + 4, py + 4, 2, 2);
+    ctx.fillRect(px + 18, py + 12, 2, 2);
+    ctx.fillRect(px + 26, py + 22, 2, 2);
+  } else if (code === 'B') {
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px, py, TILE, 2);
+    ctx.fillRect(px, py + 16, TILE, 2);
+    ctx.fillRect(px + 8, py + 2, 2, 14);
+    ctx.fillRect(px + 22, py + 2, 2, 14);
+    ctx.fillRect(px + 2, py + 18, 2, 14);
+    ctx.fillRect(px + 16, py + 18, 2, 14);
+    ctx.fillRect(px + 28, py + 18, 2, 14);
+  } else if (code === 'D') {
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px + 6, py + 4, 20, 26);
+    ctx.fillStyle = PAL.lightest;
+    ctx.fillRect(px + 10, py + 10, 12, 18);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px + 18, py + 18, 2, 2);
+  }
+}
+
+function drawMap() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      drawTile(x, y, MAP[y][x]);
+    }
+  }
+}
+
+function drawBuildingLabels() {
+  ctx.font = '10px "Press Start 2P"';
+  ctx.fillStyle = PAL.darkest;
+  ctx.textAlign = 'center';
+  for (const lbl of BUILDING_LABELS) {
+    const px = lbl.x * TILE + TILE;
+    const py = lbl.y * TILE;
+    const w = lbl.text.length * 8 + 8;
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(px - w/2, py - 10, w, 12);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillRect(px - w/2, py - 10, w, 1);
+    ctx.fillRect(px - w/2, py + 1, w, 1);
+    ctx.fillStyle = PAL.darkest;
+    ctx.fillText(lbl.text, px, py);
+  }
+  ctx.textAlign = 'start';
+}
+
+function drawPlayer() {
+  const px = player.px;
+  const py = player.py;
+  const stepBob = (player.moving && player.step % 2 === 1) ? 1 : 0;
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(px + 8, py + 4 + stepBob, 16, 6);
+  ctx.fillRect(px + 6, py + 8 + stepBob, 20, 4);
+
+  ctx.fillStyle = PAL.white;
+  ctx.fillRect(px + 10, py + 12 + stepBob, 12, 6);
+
+  ctx.fillStyle = PAL.darkest;
+  if (player.dir === 'down') {
+    ctx.fillRect(px + 12, py + 14 + stepBob, 2, 2);
+    ctx.fillRect(px + 18, py + 14 + stepBob, 2, 2);
+  } else if (player.dir === 'up') {
+    // back of head
+  } else if (player.dir === 'left') {
+    ctx.fillRect(px + 11, py + 14 + stepBob, 2, 2);
+  } else {
+    ctx.fillRect(px + 19, py + 14 + stepBob, 2, 2);
+  }
+
+  ctx.fillStyle = PAL.dark;
+  ctx.fillRect(px + 8, py + 18 + stepBob, 16, 8);
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(px + 8, py + 24 + stepBob, 16, 1);
+
+  ctx.fillStyle = PAL.darkest;
+  if (player.moving && player.step % 2 === 1) {
+    ctx.fillRect(px + 10, py + 26, 4, 6);
+    ctx.fillRect(px + 18, py + 26, 4, 6);
+  } else {
+    ctx.fillRect(px + 11, py + 26, 4, 6);
+    ctx.fillRect(px + 17, py + 26, 4, 6);
+  }
+}
+
+function drawGlobe() {
+  if (!globe.visible) return;
+  const px = globe.px;
+  const py = globe.py;
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(px + 6, py + 4, 20, 20);
+
+  ctx.fillStyle = PAL.light;
+  ctx.fillRect(px + 8, py + 6, 16, 16);
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(px + 8, py + 10, 16, 1);
+  ctx.fillRect(px + 8, py + 18, 16, 1);
+  ctx.fillRect(px + 14, py + 6, 1, 16);
+  ctx.fillRect(px + 17, py + 6, 1, 16);
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(px + 12, py + 24, 8, 4);
+  ctx.fillRect(px + 8, py + 28, 16, 2);
+}
+
+function drawDialogBox() {
+  if (!dialog) return;
+  const boxX = 16;
+  const boxY = canvas.height - 160;
+  const boxW = canvas.width - 32;
+  const boxH = 144;
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.fillStyle = PAL.white;
+  ctx.fillRect(boxX + 4, boxY + 4, boxW - 8, boxH - 8);
+  ctx.fillStyle = PAL.darkest;
+  ctx.fillRect(boxX + 8, boxY + 8, boxW - 16, boxH - 16);
+  ctx.fillStyle = PAL.white;
+  ctx.fillRect(boxX + 12, boxY + 12, boxW - 24, boxH - 24);
+
+  ctx.fillStyle = PAL.darkest;
+  ctx.font = '14px "Press Start 2P"';
+  const text = dialog.currentText;
+  const maxCharsPerLine = 52;
+  const lineHeight = 22;
+  const lines = wrapText(text, maxCharsPerLine);
+  const startY = boxY + 36;
+  for (let i = 0; i < lines.length && i < 4; i++) {
+    ctx.fillText(lines[i], boxX + 24, startY + i * lineHeight);
+  }
+
+  if (dialog.complete) {
+    const blink = Math.floor(Date.now() / 400) % 2 === 0;
+    if (blink) {
+      ctx.fillStyle = PAL.darkest;
+      const ax = boxX + boxW - 32;
+      const ay = boxY + boxH - 28;
+      ctx.fillRect(ax, ay, 12, 2);
+      ctx.fillRect(ax + 2, ay + 2, 8, 2);
+      ctx.fillRect(ax + 4, ay + 4, 4, 2);
+    }
+  }
+}
+
+function wrapText(text, max) {
+  const words = text.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length > max) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = (cur + ' ' + w).trim();
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+let lastTime = null;
+function loop(t) {
+  const dt = lastTime === null ? 0 : t - lastTime;
+  lastTime = t;
+
+  update(dt);
+  render();
+
+  if (pokemonMode) {
+    animLoop = requestAnimationFrame(loop);
+  }
+}
+
+function update(dt) {
+  if (dialog && !dialog.complete) {
+    dialog.typeTimer += dt;
+    while (dialog.typeTimer > 25 && dialog.charIdx < dialog.lines[dialog.idx].length) {
+      dialog.charIdx++;
+      dialog.currentText = dialog.lines[dialog.idx].slice(0, dialog.charIdx);
+      dialog.typeTimer -= 25;
+    }
+    if (dialog.charIdx >= dialog.lines[dialog.idx].length) {
+      dialog.complete = true;
+    }
+  }
+
+  if (player.moving) {
+    const targetPx = player.x * TILE;
+    const targetPy = player.y * TILE;
+    const speed = 4;
+    if (player.px < targetPx) player.px = Math.min(player.px + speed, targetPx);
+    if (player.px > targetPx) player.px = Math.max(player.px - speed, targetPx);
+    if (player.py < targetPy) player.py = Math.min(player.py + speed, targetPy);
+    if (player.py > targetPy) player.py = Math.max(player.py - speed, targetPy);
+
+    if (player.px === targetPx && player.py === targetPy) {
+      player.moving = false;
+      player.step++;
+      checkDoorTrigger();
+    }
+  }
+
+  if (gameState === 'intro' && globe.visible) {
+    const targetPx = (player.x) * TILE;
+    const targetPy = (player.y + 1) * TILE;
+    const speed = 2;
+    if (Math.abs(globe.px - targetPx) > 1) {
+      globe.px += globe.px < targetPx ? speed : -speed;
+    }
+    if (Math.abs(globe.py - targetPy) > 1) {
+      globe.py += globe.py < targetPy ? speed : -speed;
+    }
+  }
+}
+
+function render() {
+  ctx.fillStyle = PAL.light;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawMap();
+  drawBuildingLabels();
+  drawGlobe();
+  drawPlayer();
+  if (dialog) drawDialogBox();
+}
+
+function isWalkable(x, y) {
+  if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+  const code = MAP[y][x];
+  return code === '.' || code === ',' || code === 'P' || code === 'D';
+}
+
+function tryMove(dx, dy, dir) {
+  player.dir = dir;
+  if (player.moving) return;
+  if (gameState !== 'play') return;
+  const nx = player.x + dx;
+  const ny = player.y + dy;
+  if (isWalkable(nx, ny)) {
+    player.x = nx;
+    player.y = ny;
+    player.moving = true;
+  } else {
+    player.step++;
+  }
+}
+
+function checkDoorTrigger() {
+  for (const b of BUILDINGS) {
+    if (player.x === b.door.x && player.y === b.door.y) {
+      dialog = makeDialog(DIALOGS[b.section]);
+      gameState = 'dialog';
+      visited.add(b.section);
+      return;
+    }
+  }
+}
+
+function pressB() {
+  if (dialog) return;
+  if (gameState !== 'play') return;
+  const total = BUILDINGS.length;
+  const count = visited.size;
+  const lines = [];
+  if (count === 0) {
+    lines.push("PROGRESS: 0 / " + total + " BUILDINGS VISITED.");
+    lines.push("Step onto any door to discover a Parallel API!");
+  } else if (count < total) {
+    const found = BUILDINGS.filter(b => visited.has(b.section)).map(b => b.name).join(', ');
+    const left = BUILDINGS.filter(b => !visited.has(b.section)).map(b => b.name).join(', ');
+    lines.push("PROGRESS: " + count + " / " + total + " VISITED.");
+    lines.push("Found: " + found);
+    lines.push("Still to find: " + left);
+  } else {
+    lines.push("PROGRESS: " + total + " / " + total + "!");
+    lines.push("You explored every Parallel API. Nice work, TRAINER!");
+    lines.push("Now go build at parallel.ai");
+  }
+  dialog = makeDialog(lines);
+  gameState = 'dialog';
+}
+
+function pressA() {
+  if (!dialog) return;
+  if (!dialog.complete) {
+    dialog.charIdx = dialog.lines[dialog.idx].length;
+    dialog.currentText = dialog.lines[dialog.idx];
+    dialog.complete = true;
+  } else {
+    if (dialog.idx < dialog.lines.length - 1) {
+      dialog.idx++;
+      dialog.charIdx = 0;
+      dialog.currentText = '';
+      dialog.complete = false;
+      dialog.typeTimer = 0;
+    } else {
+      const wasIntro = gameState === 'intro';
+      dialog = null;
+      if (gameState === 'intro' || gameState === 'dialog') {
+        gameState = 'play';
+      }
+      if (wasIntro) globe.visible = false;
+    }
+  }
+}
+
+/* ==================== Keyboard ==================== */
+document.addEventListener('keydown', (e) => {
+  if (!pokemonMode) return;
+
+  if ((e.key === 'z' || e.key === 'Z' || e.key === 'Enter') && dialog) {
+    e.preventDefault();
+    pressA();
+    return;
+  }
+
+  if ((e.key === 'x' || e.key === 'X') && !dialog && gameState === 'play') {
+    e.preventDefault();
+    pressB();
+    return;
+  }
+
+  if (gameState !== 'play') return;
+  switch (e.key) {
+    case 'ArrowUp':    e.preventDefault(); tryMove(0, -1, 'up'); break;
+    case 'ArrowDown':  e.preventDefault(); tryMove(0,  1, 'down'); break;
+    case 'ArrowLeft':  e.preventDefault(); tryMove(-1, 0, 'left'); break;
+    case 'ArrowRight': e.preventDefault(); tryMove(1,  0, 'right'); break;
+  }
+});
+
+/* ==================== Touch controls ==================== */
+function bindHold(el, onPress) {
+  let interval = null;
+  let active = false;
+
+  const press = (e) => {
+    if (e) e.preventDefault();
+    if (active) return;
+    active = true;
+    el.classList.add('pressed');
+    onPress();
+    // Auto-repeat for held d-pad
+    interval = setInterval(() => {
+      if (active) onPress();
+    }, 180);
+  };
+  const release = (e) => {
+    if (e) e.preventDefault();
+    active = false;
+    el.classList.remove('pressed');
+    if (interval) { clearInterval(interval); interval = null; }
+  };
+
+  el.addEventListener('touchstart', press, { passive: false });
+  el.addEventListener('touchend', release);
+  el.addEventListener('touchcancel', release);
+  el.addEventListener('mousedown', press);
+  el.addEventListener('mouseup', release);
+  el.addEventListener('mouseleave', release);
+}
+
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const moves = {
+    up:    () => tryMove(0, -1, 'up'),
+    down:  () => tryMove(0,  1, 'down'),
+    left:  () => tryMove(-1, 0, 'left'),
+    right: () => tryMove(1,  0, 'right')
+  };
+  bindHold(btn, moves[dir]);
+});
+
+const btnA = document.getElementById('btnA');
+const btnB = document.getElementById('btnB');
+
+const pressATap = (e) => {
+  if (e) e.preventDefault();
+  btnA.classList.add('pressed');
+  setTimeout(() => btnA.classList.remove('pressed'), 100);
+  pressA();
+};
+btnA.addEventListener('touchstart', pressATap, { passive: false });
+btnA.addEventListener('click', pressATap);
+
+const pressBTap = (e) => {
+  if (e) e.preventDefault();
+  btnB.classList.add('pressed');
+  setTimeout(() => btnB.classList.remove('pressed'), 100);
+  pressB();
+};
+btnB.addEventListener('touchstart', pressBTap, { passive: false });
+btnB.addEventListener('click', pressBTap);
+
+// Prevent page scroll when interacting with pokemon view
+document.getElementById('pokemonView').addEventListener('touchmove', (e) => {
+  e.preventDefault();
+}, { passive: false });
+
+function initialPaint() {
+  ctx.fillStyle = PAL.light;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawMap();
+  drawBuildingLabels();
+}
+initialPaint();
+</script>
+</body>
+</html>
